@@ -67,7 +67,7 @@ if(~exist('ephData', 'var'))
     ephData = [];
 end
 
-% Execute acquisition if results not allready available
+% Execute acquisition if results not already available
 if(~exist('acqData', 'var'))
     acqData = doAcquisition(settings);         
 end
@@ -96,6 +96,12 @@ if(~exist('trackData', 'var'))
                 [acqData, settings] = doBitSynchronization(acqData,settings);                                         
             end
         end
+    elseif (contains(settings.sys.enabledSignals,'gale1c') == 1)            
+        if (~exist('trackResults', 'var'))
+            %Find out the secondary code boundaries for Galileo E1C pilot signal: continue tracking the
+            %signal for 2 seconds to detect secondary code boundaries
+            [acqData, settings] = doSecondaryCodeSynchronization(acqData,settings);        
+        end
     end
 
 
@@ -118,12 +124,16 @@ if(~exist('trackData', 'var'))
 else
     if (contains(settings.sys.enabledSignals,'gpsl1') == 1)
         if strcmp(settings.gpsl1.trackingMode,'20msTracking') == 1
-            % Update tracking parameters for 20 ms integration for 
+            % Update tracking parameters for 20 ms integration 
             settings = gpsl1UpdateTrackingParametersFor20msIntegration(settings);
         end
+    elseif (contains(settings.sys.enabledSignals,'gale1c') == 1)
+        % Update tracking parameters for Galileo E1C 100 ms integration
+        settings = gale1cUpdateTrackingParametersFor20msIntegration(settings);
+    else
+        ;
     end
 end
-
 
 % Save results so far to file
 if(settings.sys.saveDataFile == true)
@@ -131,8 +141,12 @@ if(settings.sys.saveDataFile == true)
 end
 
 
+% Plots with UTC on the x-axis (sys,plotTimeUTC): the UTC time comes from the
+% navigation solution, so the tracking plots are then drawn after the navigation
+plotUtc = isfield(settings.sys, 'plotTimeUTC') && settings.sys.plotTimeUTC;
+
 % Plot tracking results
-if settings.sys.plotTracking == 1                
+if settings.sys.plotTracking == 1 && ~plotUtc
     plotTracking(trackData, settings);    
 end
 
@@ -158,14 +172,29 @@ end
 % Execute navigation
 [obsData,satData,navData] = doNavigation(obsData, settings, ephData);
 
+% UTC time of the run for the plots (sys,plotTimeUTC); seconds if it cannot be found
+utcStart = [];
+epochUtc = [];
+if plotUtc
+    try
+        [utcStart, epochUtc] = getRunUtcTime(navData, obsData, trackData, settings);
+        fprintf('UTC of the first sample of the RF file: %s\n', datestr(utcStart, 'yyyy-mm-dd HH:MM:SS.FFF'));
+    catch err
+        warning('gsrx: no UTC time for the plots (%s), the x-axis is in seconds.', err.message);
+    end
+    if settings.sys.plotTracking == 1
+        plotTracking(trackData, settings, utcStart);
+    end
+end
+
 % Calculate and output statistics
 % True values
-trueLat = settings.nav.trueLat;
+trueLat = settings.nav.trueLat; 
 trueLong = settings.nav.trueLong;
 trueHeight = settings.nav.trueHeight;
 
 % Calculate statistics
-statResults = calcStatistics(navData,[trueLat trueLong trueHeight],settings.nav.navSolPeriod,settings.const);  
+statResults = calcStatistics(navData,[trueLat trueLong trueHeight],settings.nav.navSolPeriod,settings.const,epochUtc);  
 
 % Output statistics
 statResults.hor
