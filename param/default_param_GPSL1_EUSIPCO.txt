@@ -39,10 +39,10 @@ sys,msToSkip,0,             % Number of ms to skip from beginning of file
 sys,versionNumber,'v2.1.3', % FGI-GSRx version number to keep track of FGI-GSRx receiver
 
 % Input/Output file names
-sys,loadDataFile,false,     % Defines if data file is to be loaded
-sys,dataFileIn,'',          % Datafile to load of enabled
+sys,loadDataFile,true,     % Defines if data file is to be loaded
+sys,dataFileIn,'D:\Mat data files\EUSIPCO 2025\EUSIPCO_Ant4_PCT_1msTracking_GPS_L1_299s_v2_1_3_10Jul26.mat',          % Data file to load if enabled
 sys,saveDataFile,true,     % Defines if data should be stored to file
-sys,dataFileOut,'D:\Mat data files\EUSIPCO 2025\EUSIPCO_Ant4_PCT_1msTracking_GPS_L1_299s_v2_1_3_10Jul26.mat',  % Data file for storing output
+sys,dataFileOut,'D:\Mat data files\EUSIPCO 2025\EUSIPCO_Ant4_PCT_1msTracking_GPS_L1_299s_v2_1_3_10Jul26.mat',  % Data file for storing output if enabled
 sys,loadIONMetaDataReading,false,
 sys,metaDataFileIn,''
 
@@ -51,6 +51,7 @@ sys,plotSpectra,true,              % If set to true plot spectrum and histogram 
 sys,plotAcquisition,true,          % If set to true plot acquisition results
 sys,plotTracking,true,             % If set to true plot tracking results
 sys,showTrackingOutput,true,        % If set to true show the tracking output
+sys,plotTimeUTC,false,                % If set to true the plots after the run have UTC on the x-axis (time from the navigation solution; the tracking plots are then drawn after the navigation)
 
 %Tracking option: parallel vs sequential
 sys,parallelChannelTracking,true, %if it is true, it means the user enables parallel tracking mode.
@@ -73,21 +74,21 @@ sys,promptFingerIndex,9,                 	% Index of prompt finger when multi co
 sys,lateFingerIndex,10,                  	% Index of late finger when multi correlator tracking is enabled
 
 % Navigation parameters
-nav,navSolPeriod,50,           % Output period in ms for navigation solution
+nav,navSolPeriod,100,           % Output period in ms for navigation solution
 nav,elevationMask,5,            % Elevation mask in degrees [0 - 90]. Satellites below this elevation will be excluded from navigation
-nav,snrMask,5,            		            % SNR mask in dB [usually in the range between 0-5 dB]. Satellites below the SNR mask will be excluded from navigation: note the 
+nav,snrMask,5,            		% SNR mask in dB-Hz [usually in the range between 30-35 dB-Hz]. Satellites below the SNR mask will be excluded from navigation
 nav,gpsLeapSecond,18,           % GPS-UTC leap seconds
 
-% True/reference user position, if available (true coodinates are estimated as mean during low-jamming period (not available otherwise))
+% True/reference user position, if available (default FGI location is loaded)
 nav,trueLat,69.27547620,
 nav,trueLong,15.96879920,
 nav,trueHeight,40.824,
 
 %OSNMA parameters
 osnma,enableOSNMA,false,				                    % Disable or enable OSNMA based authenticated position solution
-osnma,publicKeyName," -k .\\osnma\\osnma-key-aug.pem", 	%file name should be written after “.\\osnma\\” ONLY change the public key file name without changing the path
+osnma,publicKeyName," -k .\\osnma\\osnma-key-aug.pem", 	%file name should be written after ".\\osnma\\" ONLY change the public key file name without changing the path
 osnma,externalTESLARootKey,true,
-osnma,externalTESLARootkeyFilename," -r .\\osnma\\kroot_1257_80", %file name should be written after “.\\osnma\\” ONLY change the public key file name without changing the path. 
+osnma,externalTESLARootkeyFilename," -r .\\osnma\\kroot_1257_80", %file name should be written after ".\\osnma\\" ONLY change the public key file name without changing the path. 
 
 % GPS L1 Settings
 
@@ -100,11 +101,11 @@ gpsl1,samplingFreq,10e6,          % Sampling frequency [Hz]
 gpsl1,bandWidth,20e6,            % Bandwidth of the front end [Hz]
 gpsl1,sampleSize,32,               % Number of bits for one sample. For complex data this is the size for I+Q.
 gpsl1,complexData,true,          % Complex or real data
-gpsl1,iqSwap,false,               % Complex or real data
+gpsl1,iqSwap,false,               % Is the data IQ-swapped (QI)?
 gpsl1,clockOffset,0,              % Clock offset for file if known [Hz]. This is an assistance parameter.
 
 % Acquisition parameters
-gpsl1,acqSatelliteList,[1:32],      % Specify what GPS satellites to search for [PRN numbers]          
+gpsl1,acqSatelliteList,[1:32],      % Specify which satellites to search for [PRN numbers]          
 gpsl1,nonCohIntNumber,4,            % Number of non-coherent integration rounds for signal acquisition
 gpsl1,cohIntNumber,5,               % Coherent integration time for signal acquisition [ms]
 gpsl1,acqThreshold,10,               % Threshold for the signal presence decision rule

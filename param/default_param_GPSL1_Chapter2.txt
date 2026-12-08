@@ -40,9 +40,9 @@ sys,versionNumber,'v2.1.3', % FGI-GSRx version number to keep track of FGI-GSRx 
 
 % Input/Output file names
 sys,loadDataFile,false,     % Defines if data file is to be loaded
-sys,dataFileIn,'',          % Datafile to load of enabled
+sys,dataFileIn,'',          % Data file to load if enabled
 sys,saveDataFile,true,     % Defines if data should be stored to file
-sys,dataFileOut,'D:\Mat data files\GNSS Software Receivers\trackData_GNSS_Software_Receivers_gpsl1_20msTracking_ParallelChannelTracking_with_PCT_Chapter_2_v2_1_3.mat',  % Data file for storing output
+sys,dataFileOut,'D:\Mat data files\GNSS Software Receivers\trackData_GNSS_Software_Receivers_gpsl1_20msTracking_ParallelChannelTracking_with_PCT_Chapter_2_v2_1_3.mat',  % Data file for storing output if enabled
 sys,loadIONMetaDataReading,false,
 sys,metaDataFileIn,''
 
@@ -51,6 +51,7 @@ sys,plotSpectra,true,              % If set to true plot spectrum and histogram 
 sys,plotAcquisition,true,          % If set to true plot acquisition results
 sys,plotTracking,true,             % If set to true plot tracking results
 sys,showTrackingOutput,true,        % If set to true show the tracking output
+sys,plotTimeUTC,false,                % If set to true the plots after the run have UTC on the x-axis (time from the navigation solution; the tracking plots are then drawn after the navigation)
 
 %Tracking option: parallel vs sequential
 sys,parallelChannelTracking,true, %if it is true, it means the user enables parallel tracking mode.
@@ -100,10 +101,10 @@ gpsl1,samplingFreq,26e6, % Sampling frequency [Hz]
 gpsl1,bandWidth,4.2e6, % Bandwidth of the front end [Hz]
 gpsl1,sampleSize,8, % Number of bits for one sample. For complex data this is the size for I+Q.
 gpsl1,complexData,false, % Complex or real data
-gpsl1,iqSwap,false, % Complex or real data
+gpsl1,iqSwap,false, % Is the data IQ-swapped (QI)?
 
 % Acquisition parameters
-gpsl1,acqSatelliteList,[1:32],       % Specify what GPS satellites to search for [PRN numbers]          
+gpsl1,acqSatelliteList,[1:32],       % Specify which satellites to search for [PRN numbers]          
 gpsl1,nonCohIntNumber,4,           % Number of non-coherent integration rounds for signal acquisition
 gpsl1,cohIntNumber,5,              % Coherent integration time for signal acquisition [ms]
 gpsl1,acqThreshold,9,             % Threshold for the signal presence decision rule

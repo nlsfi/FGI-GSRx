@@ -40,9 +40,9 @@ sys,versionNumber,'v2.1.3', % FGI-GSRx version number to keep track of FGI-GSRx 
 
 % Input/Output file names
 sys,loadDataFile,false,                                 % Defines if data file is to be loaded
-sys,dataFileIn,'C:\results\example_file_B1C.mat',       % Datafile to load of enabled
+sys,dataFileIn,'C:\results\example_file_B1C.mat',       % Data file to load if enabled
 sys,saveDataFile,false,                                 % Defines if data should be stored to file
-sys,dataFileOut,'C:\results\example_file_B1C.mat',      % Data file for storing output
+sys,dataFileOut,'C:\results\example_file_B1C.mat',      % Data file for storing output if enabled
 sys,loadIONMetaDataReading,false,
 sys,metaDataFileIn,''
 
@@ -51,6 +51,7 @@ sys,plotSpectra,false,                                  % If set to true plot sp
 sys,plotAcquisition,false,                              % If set to true plot acquisition results
 sys,plotTracking,false,                                 % If set to true plot tracking results
 sys,showTrackingOutput,true,                            % If set to true show the tracking output
+sys,plotTimeUTC,false,                % If set to true the plots after the run have UTC on the x-axis (time from the navigation solution; the tracking plots are then drawn after the navigation)
 
 % Tracking option: parallel vs sequential
 sys,parallelChannelTracking,false, 
@@ -91,13 +92,13 @@ beib1c,samplingFreq,25e6                            % Sampling frequency [Hz]
 beib1c,bandWidth,20e6,                              % Bandwidth of the front end [Hz]
 beib1c,sampleSize,16,                               % Number of bits for one sample. For complex data this is the size for I+Q.
 beib1c,complexData,true,                            % Complex or real data
-beib1c,iqSwap,false,                                % Complex or real data
+beib1c,iqSwap,false,                                % Is the data IQ-swapped (QI)?
 
 % Signal Modulation
 beib1c,modType,'QMBOC', 		                    % Can take input either of the two types: 'QMBOC' or 'SinBOC'
 
 % Acquisition parameters
-beib1c,acqSatelliteList,[19:30 32:37 41:46],        % Specify what GPS satellites to search for [PRN numbers]          
+beib1c,acqSatelliteList,[19:30 32:37 41:46],        % Specify which satellites to search for [PRN numbers]          
 beib1c,nonCohIntNumber,1,                           % Number of non-coherent integration rounds for signal acquisition
 beib1c,cohIntNumber,1,                              % Coherent integration time for signal acquisition [ms]
 beib1c,acqThreshold,9,                              % Threshold for the signal presence decision rule

@@ -40,9 +40,9 @@ sys,versionNumber,'v2.1.3', % FGI-GSRx version number to keep track of FGI-GSRx 
 
 % Input/Output file names
 sys,loadDataFile,false,     % Defines if data file is to be loaded
-sys,dataFileIn,'',          % Datafile to load of enabled
+sys,dataFileIn,'',          % Data file to load if enabled
 sys,saveDataFile,true,     % Defines if data should be stored to file
-sys,dataFileOut,'D:\Mat data files\EUSIPCO 2025\JT23_16_1_1_PCT_20msTracking_GPS_L1_300s_v2_1_2_300s_28May26.mat',  % Data file for storing output
+sys,dataFileOut,'D:\Mat data files\EUSIPCO 2025\JT25_2.1.1_GPS_L1_v2_1_3_360s_10Sep26.mat',  % Data file for storing output if enabled
 sys,loadIONMetaDataReading,false,
 sys,metaDataFileIn,''
 
@@ -51,12 +51,13 @@ sys,plotSpectra,true,              % If set to true plot spectrum and histogram 
 sys,plotAcquisition,true,          % If set to true plot acquisition results
 sys,plotTracking,true,             % If set to true plot tracking results
 sys,showTrackingOutput,true,        % If set to true show the tracking output
+sys,plotTimeUTC,false,                % If set to true the plots after the run have UTC on the x-axis (time from the navigation solution; the tracking plots are then drawn after the navigation)
 
 %Tracking option: parallel vs sequential
 sys,parallelChannelTracking,true, %if it is true, it means the user enables parallel tracking mode.
 sys,PCTenabled,true, %if it is true, MATLAB's Parallel Computing Toolbox (PCT) will be used. 
 sys,currentWorkingDirectoryForFGIGSRx,'D:\FGI-GSRx 2025\FGI-GSRx-v2.1.3\',
-sys,trackDataFilePath,'D:\Mat data files\JammerTest 2023\16.1.1\', %This is for parallel tracking
+sys,trackDataFilePath,'D:\Mat data files\JammerTest 2025\2.1.1\', %This is for parallel tracking
 sys,batchFileNameToRunParallelTracking,'runGNSSSingleSatelliteTracking.bat', %FGI-GSRx creates this batch file to be processed later in windows command prompt
 sys,matlabpath,'C:\Program Files\MATLAB\R2026a\bin\matlab', %MATLAB path to be provided in case MATLAB is not defined as a system variable in the general windows settings
 
@@ -75,7 +76,7 @@ sys,lateFingerIndex,10,                  	% Index of late finger when multi corr
 % Navigation parameters
 nav,navSolPeriod,50,           % Output period in ms for navigation solution
 nav,elevationMask,5,            % Elevation mask in degrees [0 - 90]. Satellites below this elevation will be excluded from navigation
-nav,snrMask,30,            		% SNR mask in dB-Hz [usually in the range between 30-35 dB-Hz]. Satellites below the SNR mask will be excluded from navigation
+nav,snrMask,5,            		% SNR mask is in dB (converted from C/N0 to SNR)
 nav,gpsLeapSecond,18,           % GPS-UTC leap seconds
 
 % True/reference user position, if available (default FGI location is loaded)
@@ -92,19 +93,19 @@ osnma,externalTESLARootkeyFilename," -r .\\osnma\\kroot_1257_80", %file name sho
 % GPS L1 Settings
 
 % Input RF file
-gpsl1,rfFileName,'D:\Raw IQ datasets\JT23\16.1.1\JT23_16.1.1_L1_E1.iq',               % Name of RF data file used for GPS L1 signal
+gpsl1,rfFileName,'D:\Raw IQ datasets\JT25\JT25_2.1.1_B_1500skip_1000sec.iq',               % Name of RF data file used for GPS L1 signal
 
-%EUSIPCO
+%RF Front-end configuration
 gpsl1,centerFrequency, 1575.42e6, % Radio center frequency [Hz]
 gpsl1,samplingFreq,30.69e6,          % Sampling frequency [Hz]
 gpsl1,bandWidth,30e6,            % Bandwidth of the front end [Hz]
 gpsl1,sampleSize,16,               % Number of bits for one sample. For complex data this is the size for I+Q.
 gpsl1,complexData,true,          % Complex or real data
-gpsl1,iqSwap,false,               % Complex or real data
+gpsl1,iqSwap,false,               % Is the data IQ-swapped (QI)?
 gpsl1,clockOffset,0,              % Clock offset for file if known [Hz]. This is an assistance parameter.
 
 % Acquisition parameters
-gpsl1,acqSatelliteList,[1:32],      % Specify what GPS satellites to search for [PRN numbers]          
+gpsl1,acqSatelliteList,[1:32],      % Specify which satellites to search for [PRN numbers]          
 gpsl1,nonCohIntNumber,2,            % Number of non-coherent integration rounds for signal acquisition
 gpsl1,cohIntNumber,5,               % Coherent integration time for signal acquisition [ms]
 gpsl1,acqThreshold,10,               % Threshold for the signal presence decision rule
