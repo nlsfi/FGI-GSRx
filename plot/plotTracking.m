@@ -16,15 +16,21 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-function plotTracking(tR, allSettings)
+function plotTracking(tR, allSettings, utcStart)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % This function plots the tracking results.
 %
 % Inputs:
 %   tR              - Results from signal tracking for one signals
 %   allSettings     - Receiver settings
+%   utcStart        - optional: UTC (datenum) of the first sample of the RF
+%                     file (sys,plotTimeUTC); the x-axis is then in UTC
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+if nargin < 3
+    utcStart = [];
+end
 
 % Check if user has enabled functionality
 if(allSettings.sys.plotTracking == false)
@@ -44,6 +50,7 @@ for signalNr = 1:allSettings.sys.nrOfSignals
         tC = tR.(signal).channel(channelNr);
         sampleSpacing = tR.(signal).PDIcarr*1000;
         timeAxisInMs = sampleSpacing:sampleSpacing:length(tC.I_P); % create the time vector for the x-axis        
+        tX = trackPlotTime(timeAxisInMs, tC, utcStart, allSettings, signal); % seconds, or UTC (sys,plotTimeUTC)
         % The number 200 is added just for more convenient handling of the open
         % figure windows, when many figures are closed and reopened.
         % Figures drawn or opened by the user, will not be "overwritten" by
@@ -80,36 +87,36 @@ for signalNr = 1:allSettings.sys.nrOfSignals
         ylabel(handles(1, 1), 'Q prompt');
 
         %----- Nav bits ---------------------------------------------------
-        plot  (handles(1, 2), timeAxisInMs/1000, ...
+        plot  (handles(1, 2), tX, ...
                               tC.I_P(timeAxisInMs), ...
-                              timeAxisInMs/1000, ...
+                              tX, ...
                               tC.Q_P(timeAxisInMs));
 
         grid  (handles(1, 2));
         title (handles(1, 2), 'In-phase (I_P) and Quad-phase (Q_P) component of the received signal');
-        xlabel(handles(1, 2), 'Time (s)');
+        timeLabel(handles(1, 2), utcStart);
         axis  (handles(1, 2), 'tight');
         hLegend = legend(handles(1, 2), '${I_P}$','${Q_P}$');
         %set interpreter from tex to latex. This will draw \sqrt correctly
         set(hLegend, 'Interpreter', 'Latex');            
         %----- PLL discriminator unfiltered--------------------------------
-        plot  (handles(2, 1), timeAxisInMs/1000, ...
+        plot  (handles(2, 1), tX, ...
                               tC.doppler(timeAxisInMs), 'r');      
 
         grid  (handles(2, 1));
         axis  (handles(2, 1), 'tight');
-        xlabel(handles(2, 1), 'Time (s)');
+        timeLabel(handles(2, 1), utcStart);
         ylabel(handles(2, 1), 'Doppler');
         title (handles(2, 1), 'Estimated Doppler');
 
         %----- Correlation ------------------------------------------------
-        plot(handles(2, 2), timeAxisInMs/1000, ...
+        plot(handles(2, 2), tX, ...
                             sqrt(tC.I_P(timeAxisInMs).^2 + ...
                                   tC.Q_P(timeAxisInMs).^2)', '-*');
 
         grid  (handles(2, 2));
         title (handles(2, 2), 'Correlation results');
-        xlabel(handles(2, 2), 'Time (s)');
+        timeLabel(handles(2, 2), utcStart);
         axis  (handles(2, 2), 'tight');
         
         hLegend = legend(handles(2, 2),'$\sqrt{I_{P}^2 + Q_{P}^2}$');
@@ -118,61 +125,90 @@ for signalNr = 1:allSettings.sys.nrOfSignals
         set(hLegend, 'Interpreter', 'Latex');
 
         %----- PLL Lock Indicator----------------------------------
-        plot  (handles(3, 1), timeAxisInMs/1000, ...
+        plot  (handles(3, 1), tX, ...
                               tC.pllLockIndicator(timeAxisInMs), 'b');      
 
         grid  (handles(3, 1));
         axis  (handles(3, 1), 'tight');
-        xlabel(handles(3, 1), 'Time (s)');
+        timeLabel(handles(3, 1), utcStart);
         ylabel(handles(3, 1), 'Amplitude');
         title (handles(3, 1), 'PLL Lock Indicator');
 
         %----- DLL discriminator unfiltered--------------------------------
-        plot  (handles(3, 2), timeAxisInMs/1000, ...
+        plot  (handles(3, 2), tX, ...
                               tC.dllDiscr(timeAxisInMs), 'r');      
 
         grid  (handles(3, 2));
         axis  (handles(3, 2), 'tight');
-        xlabel(handles(3, 2), 'Time (s)');
+        timeLabel(handles(3, 2), utcStart);
         ylabel(handles(3, 2), 'Amplitude');
         title (handles(3, 2), 'Raw DLL discriminator');
 
         %----- DLL discriminator filtered----------------------------------
-        plot  (handles(3, 3), timeAxisInMs/1000, ...
+        plot  (handles(3, 3), tX, ...
                               tC.fllLockIndicator(timeAxisInMs), 'b');      
         grid  (handles(3, 3));
         axis  (handles(3, 3), 'tight');
-        xlabel(handles(3, 3), 'Time (s)');
+        timeLabel(handles(3, 3), utcStart);
         ylabel(handles(3, 3), 'Amplitude');
         title (handles(3, 3), 'FLL Lock Indicator');
     end % for channelNr 
     
     figure; hold on; grid on;        
     visiblePRN = zeros(1, tR.(signal).nrObs);
-    for channelNr=1:tR.(signal).nrObs
+    for channelNr = 1:tR.(signal).nrObs
         tC = tR.(signal).channel(channelNr);
         sampleSpacing = tR.(signal).PDIcarr*1000;
         timeAxisInMs = sampleSpacing:sampleSpacing:length(tC.I_P); % create the time vector for the x-axis
-        plot(timeAxisInMs/1000,round(tC.meanCN0fromSNR(timeAxisInMs)),displayPattern(channelNr,:));
-        visiblePRN(channelNr) = double(tC.SvId.satId);
+        tX = trackPlotTime(timeAxisInMs, tC, utcStart, allSettings, signal); % seconds, or UTC (sys,plotTimeUTC)
+        plot(tX, round(tC.meanCN0fromSNR(timeAxisInMs)), displayPattern(channelNr, :));  
+        visiblePRN(channelNr) = double(tC.SvId.satId);         
         title(['Carrier-to-Noise Density Ratio (C/N_0) for the tracked ', signal, ' satellites']);
-        xlabel('Time (s)');
+        timeLabel(gca, utcStart);
         ylabel('C/N_0 (dB-Hz)');                
     end       
     legend(num2str(visiblePRN'));   
 
     figure; hold on; grid on;        
     visiblePRN = zeros(1, tR.(signal).nrObs);
-    for channelNr=1:tR.(signal).nrObs
+    for channelNr = 1:tR.(signal).nrObs
         tC = tR.(signal).channel(channelNr);
         sampleSpacing = tR.(signal).PDIcarr*1000;
         timeAxisInMs = sampleSpacing:sampleSpacing:length(tC.I_P); % create the time vector for the x-axis
-        plot(timeAxisInMs/1000,round(tC.SNR(timeAxisInMs)),displayPattern(channelNr,:));
-        visiblePRN(channelNr) = double(tC.SvId.satId);
+        tX = trackPlotTime(timeAxisInMs, tC, utcStart, allSettings, signal); % seconds, or UTC (sys,plotTimeUTC)
+        plot(tX, round(tC.SNR(timeAxisInMs)), displayPattern(channelNr, :)); 
+        visiblePRN(channelNr) = double(tC.SvId.satId);          
         title(['Signal-to-Noise Ratio (SNR) for the tracked ', signal, ' satellites']);
-        xlabel('Time (s)');
+        timeLabel(gca, utcStart);
         ylabel('SNR (dB)');                
     end       
     legend(num2str(visiblePRN'));   
 
 end %for signalNr
+
+end
+
+function x = trackPlotTime(ms, tC, utcStart, allSettings, signal)
+% x-axis values for the tracking plots: seconds, or UTC from the sample
+% position of each epoch in the RF file (absoluteSample)
+if isempty(utcStart)
+    x = ms/1000;
+    return;
+end
+fs = allSettings.(signal).samplingFreq;
+s = zeros(size(ms));
+ok = ms <= numel(tC.absoluteSample);
+s(ok) = double(tC.absoluteSample(ms(ok)));
+bad = s <= 0;
+s(bad) = (allSettings.sys.msToSkip + ms(bad))*fs/1000;
+x = utcPlotTime(utcStart + s/fs/86400);
+end
+
+function timeLabel(ax, utcStart)
+% x-axis label: 'Time (s)' or UTC (sys,plotTimeUTC)
+if isempty(utcStart)
+    xlabel(ax, 'Time (s)');
+else
+    utcTimeAxis(ax, utcStart);
+end
+end
