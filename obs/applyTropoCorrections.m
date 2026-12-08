@@ -1,7 +1,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% Copyright 2015-2021 Finnish Geospatial Research Institute FGI, National
+%% Copyright 2015-2026 Finnish Geospatial Research Institute FGI, National
 %% Land Survey of Finland. This file is part of FGI-GSRx software-defined
 %% receiver. FGI-GSRx is a free software: you can redistribute it and/or
 %% modify it under the terms of the GNU General Public License as published
@@ -25,7 +25,7 @@ function obsSingle = applyTropoCorrections(const, signalSettings, obsSingle, sat
 %   signalSettings      - receiver configuration settings
 %   obsSingle           - Observations for one epoch
 %   satSingle           - satellite positions and velocities for one epoch
-%   navSolution         - Output from navigation (position, velocity, time,
+%   navSolution        - Output from navigation (position, velocity, time,
 %   dop etc)
 %
 % Outputs:
@@ -47,6 +47,10 @@ ZHD_Saas = calcTropoSaastamoinenZHD(const, navSolution.Pos.xyz);
 SimpleMap = calcTropoSimpleMap(satSingle);
 dTropo_HD = -ZHD_Saas * SimpleMap;
 
+% Saastamoinen ZWD (standard atmosphere, ~0.1 m in zenith) with the same
+% mapping. 
+ZWD_Saas = calcTropoSaastamoinenZWD(const, navSolution.Pos.xyz);    
+dTropo_WD = -ZWD_Saas * SimpleMap;
 % Copy data
-obsSingle.tropoCorr = dTropo_HD;
+obsSingle.tropoCorr = dTropo_HD + dTropo_WD;
 obsSingle.corrP = obsSingle.corrP + obsSingle.tropoCorr;
