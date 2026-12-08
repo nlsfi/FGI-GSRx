@@ -5,12 +5,11 @@ The design of FGI-GSRx is modular, enabling researchers to modify or insert new 
 FGI-GSRx is open-source and is associated with the updated edition of the textbook 'GNSS Software Receivers' by Cambridge University Press. Supporting datasets include raw GNSS recordings, jamming and spoofing datasets, and GPS L1C example data, which are publicly available.
 The software is distributed under the GNU General Public License (GPL v3), ensuring freedom to modify and redistribute the code while disclaiming warranties.
 
-
+### FGI-GSRx v2.1.3
+FGI-GSRx v2.1.3 introduces GPS L1 C/A tracking with 20 ms coherent integration and UTC time on the x-axis of the plots after the run. A new configuration parameter, trackingMode, selects between '1msTracking' and '20msTracking'. In 20 ms mode, the receiver first performs bit synchronization with 1 ms tracking and then switches to 20 ms integration from the first detected bit boundary. The FLL, PLL and DLL tracking parameters for this mode are set in a new function, gpsl1UpdateTrackingParametersFor20msIntegration.m, where users can modify them if needed. In addition, a new parameter, plotTimeUTC, shows the UTC time of day on the x-axis of the tracking plots and the E/N/U position error plot. This makes it easy to compare results with test events logged in UTC, such as a jammer being switched on or off.
 
 ### FGI-GSRx v2.1.2
 FGI-GSRx v2.1.2 introduces the capability to generate navigation and observation RINEX 3.04 files from the processed data. Currently, file generation only supports GALILEO and GPS data. More specifically, navigation file generation supports GALILEO E1B & GPS C/A signals while observation file generation supports GALILEO E1B, GPS C/A, and GPS L1C.
-
-
 
 ### FGI-GSRx v2.1.1
 FGI GSRx v2.1.1 introduces an important enhancement: full parallel tracking support using MATLAB’s Parallel Computing Toolbox (PCT). This allows users to significantly accelerate the processing of long GNSS datasets by executing tracking channels concurrently.
