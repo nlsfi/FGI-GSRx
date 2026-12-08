@@ -16,14 +16,16 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-function x=calcStatistics(nav,true,navSolPeriod,const)
+function x=calcStatistics(nav,true,navSolPeriod,const,epochUtc)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Function for calculating various statistical values 
 %
 % Input: 
-%       nav - navSolutions strucuture from GSR receiver
+%       nav - navSolutions structure from GSR receiver
 %       true - true vector [lat lon, alt] 
 %       navSolPeriod  - Navigation solution interval
+%       epochUtc      - optional: UTC (datenum) of every navigation epoch
+%                       (sys,plotTimeUTC); the plot x-axis is then in UTC
 %       solution  - Type of solution (lse of kalman)
 % Output: 
 %       x        - Structure with various calculated statistical data
@@ -33,13 +35,20 @@ function x=calcStatistics(nav,true,navSolPeriod,const)
 % Note that this function uses only lat, lon and height as input and calculates
 % all other coordinate transformations itself.
 
+if nargin < 5
+    epochUtc = [];
+end
+
 ind = 0;
+epochIdx = [];
 
 % Get data to temporary structures
 
 for i=1:length(nav)
     if (nav{i}.Pos.bValid==1)
-		ind = ind +1;
+        ind = ind + 1;
+        epochIdx(ind) = i; % navigation epoch of this valid position
+
         x.VX(ind) =nav{i}.Vel.xyz(1);        
         x.VY(ind) =nav{i}.Vel.xyz(2);        
         x.VZ(ind) =nav{i}.Vel.xyz(3);
@@ -55,10 +64,11 @@ for i=1:length(nav)
         x.height(ind) =nav{i}.Pos.LLA(3);        
         dop(ind,:) =nav{i}.Pos.dop;            
         fom(ind) =nav{i}.Pos.fom;          
-        nSat(ind)=sum(nav{i}.Pos.nrSats);
+        nSat(ind)=sum(nav{i}.Pos.nrSats);        
     end    
 end
 
+% Record the number of valid epochs (epochs with bValid == 1)
 nrOfValidEpochs = ind;
 
 % Set true position
@@ -72,7 +82,7 @@ x.truex = xyz(1);
 x.truey = xyz(2);
 x.truez = xyz(3);
 
-% Normalise to 1 Hz
+% Normalize to 1 Hz
 smoothingInterval = 1000/navSolPeriod;
 
 j=1;
@@ -84,6 +94,9 @@ for i=1:smoothingInterval:nrOfValidEpochs-smoothingInterval
     longitude(j)=mean(x.longitude(i:i+smoothingInterval-1));
     height(j)=mean(x.height(i:i+smoothingInterval-1));
     noOfUsedSat(j) =mean(nSat(i:i+smoothingInterval-1));
+    if ~isempty(epochUtc)
+        utcSmoothed(j) = mean(epochUtc(epochIdx(i:i+smoothingInterval-1)));
+    end
     j=j+1;
 end
 
@@ -276,13 +289,23 @@ x.ppp.true.dev_cep50_u = a(x.Index50);
 x.ppp.true.dev_cep95_u = a(x.Index95);
 x.ppp.true.dev_max_u = max(abs(su));
 
+% x-axis: 1 s steps of valid positions, or UTC (sys,plotTimeUTC)
+if isempty(epochUtc)
+    tPlot = 1:1:length(x.se);
+else
+    tPlot = utcPlotTime(utcSmoothed);
+end
 figure;
-plot([1:1:length(x.se)],x.se,'b-*'); hold on; grid on;
-plot([1:1:length(x.sn)],x.sn,'g-+');
-plot([1:1:length(x.su)],x.su,'r-o');
-plot([1:1:length(noOfUsedSat)],noOfUsedSat,'m-');
+plot(tPlot,x.se,'b-*'); hold on; grid on;
+plot(tPlot,x.sn,'g-+'); 
+plot(tPlot,x.su,'r-o');  
+plot(tPlot,noOfUsedSat,'m-');  
 legend('E','N','U','N_{Sat}');
-xlabel('Time (s)');
+if isempty(epochUtc)
+    xlabel('Time (s)');
+else
+    utcTimeAxis(gca, utcSmoothed);
+end
 ylabel('Deviation (m)');
 title('Coordinate variation with respect to true position');
 
